@@ -15,17 +15,11 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
-from schemas import (
-    PostCreate,
-    PostResponse,
-    UserCreate,
-    UserResponse,
-    PostUpdate,
-    UserUpdate,
-)
 
 import models
 from database import Base, engine, get_db
+
+from routers import users, posts
 
 
 @asynccontextmanager
@@ -43,6 +37,9 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 app.mount("/media", StaticFiles(directory="media"), name="media")
 
 templates = Jinja2Templates(directory="templates")
+
+app.include_router(users.router, prefix="/api/users", tags=["users"])
+app.include_router(posts.router, prefix="/api/posts", tags=["posts"])
 
 
 @app.get("/", include_in_schema=False, name="home")
